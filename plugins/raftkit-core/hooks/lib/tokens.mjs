@@ -53,8 +53,10 @@ const emptySums = () => ({ input: 0, output: 0, cache_read: 0, cache_creation: 0
 // Source: https://platform.claude.com/docs/en/about-claude/pricing (rows checked
 // 2026-11-25 against the 2026-11-03 table). A listed cache read is the published
 // rate (opus-5-5 and the 5.2 models are below 0.1x input); an unlisted one is
-// 0.1x input. Cache writes cost 1.25x input. haiku-5-5 is its <=100K-prompt rate.
-// A model not listed here is counted in `unpriced`, never priced as another.
+// 0.1x input. Cache writes cost 1.25x input, 2x for a 1-hour write. haiku-5-5 is
+// its <=100K-prompt rate. A key matches a whole version (a date or -v suffix
+// allowed), so a model not listed here, a point release included, is counted in
+// `unpriced`, never priced as another.
 // Token counts are the primary metric; list-price USD is secondary.
 const PRICES = {
   "fable-5-2": [8, 40, 0.2], "mythos-5-2": [8, 40, 0.2], "fable-5-1": [10, 50], "mythos-5-1": [10, 50], "fable-5": [10, 50],
@@ -62,13 +64,14 @@ const PRICES = {
   "sonnet-5-5": [2, 10, 0.1], "sonnet-5": [2, 10], "sonnet-4-6": [3, 15],
   "haiku-5-5": [0.1, 0.5], "haiku-4-5": [1, 5],
 };
-const PRICE_KEYS = Object.keys(PRICES).sort((a, b) => b.length - a.length);
+const PRICE_KEYS = Object.keys(PRICES).map((k) => [k, new RegExp(`(?<![a-z0-9])${k}(?=$|-\\d{8}(?!\\d)|-v\\d|[^0-9-])`)]);
 /** List-price USD for one message, or null when its model has no listed price. */
 function usdOf(p) {
-  const key = PRICE_KEYS.find((k) => String(p.model).includes(k));
+  const key = PRICE_KEYS.find(([, re]) => re.test(String(p.model)))?.[0];
   if (!key) return null;
   const [i, o, cr = i / 10] = PRICES[key];
-  return (p.i * i + p.o * o + p.cr * cr + p.cc * 1.25 * i) / 1e6;
+  const hour = Math.min(p.cc1h || 0, p.cc);
+  return (p.i * i + p.o * o + p.cr * cr + (p.cc - hour) * 1.25 * i + hour * 2 * i) / 1e6;
 }
 const newPart = (side, agent = "") => ({ offset: 0, side, agent, since: 0, pending: null, sums: emptySums() });
 
@@ -78,14 +81,16 @@ function usageOf(usage) {
     o: num(usage.output_tokens),
     cr: num(usage.cache_read_input_tokens),
     cc: num(usage.cache_creation_input_tokens),
+    cc1h: num(usage.cache_creation?.ephemeral_1h_input_tokens), // priced only, inside cc
   };
   if (u.i + u.o + u.cr + u.cc === 0 && Array.isArray(usage.iterations)) {
-    u = { i: 0, o: 0, cr: 0, cc: 0 };
+    u = { i: 0, o: 0, cr: 0, cc: 0, cc1h: 0 };
     for (const it of usage.iterations) {
       u.i += num(it?.input_tokens);
       u.o += num(it?.output_tokens);
       u.cr += num(it?.cache_read_input_tokens);
       u.cc += num(it?.cache_creation_input_tokens);
+      u.cc1h += num(it?.cache_creation?.ephemeral_1h_input_tokens);
     }
   }
   return u;

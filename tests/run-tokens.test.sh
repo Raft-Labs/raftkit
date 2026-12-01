@@ -100,6 +100,20 @@ fs.writeFileSync(`${proj}/models.jsonl`, [
   msg(1, text("a"), u, "claude-haiku-4-5"),
   msg(2, text("b"), u, "claude-mystery-1"),
 ].join("\n") + "\n");
+
+// An unlisted point release is not priced as its family's listed version; a
+// listed model's dated id still is.
+fs.writeFileSync(`${proj}/point.jsonl`, [
+  msg(0, tool("Skill", { skill: "raftkit-dev:implement" }), u, "claude-opus-5-1"),
+  msg(1, text("a"), u, "claude-haiku-4-5-20251001"),
+].join("\n") + "\n");
+
+// A 1-hour cache write bills at 2x input, not the 5-minute 1.25x:
+// 0.40 + 0.20 + 0.20 + 40k x $8/M = $1.12 on claude-opus-5-5.
+fs.writeFileSync(`${proj}/ttl.jsonl`, [
+  msg(0, tool("Skill", { skill: "raftkit-dev:implement" }),
+    { ...u, cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 40000 } }),
+].join("\n") + "\n");
 FIXTURE
 
 rt() { env CLAUDE_CONFIG_DIR="$CFG" RAFTKIT_TELEMETRY_DIR="$TEST_ROOT/state" CLAUDE_PLUGIN_DATA="$TEST_ROOT/state" node "$RUN_TOKENS" "$@" 2>/dev/null; }
@@ -123,6 +137,14 @@ expect_eq "a missing marker folds its stage into the one before, and no STOP mea
 expect_eq "the same usage costs what each model's price says; an unpriced model is counted apart" \
   "Token total: 3,450,000 tokens (main 3,450,000, subagents 0; claude-opus-5-5: 1,150,000, claude-haiku-4-5: 1,150,000, claude-mystery-1: 1,150,000) — measured; cache-read 3,000,000, cost-weighted \$1.30 at list price (unpriced: 1,150,000 tokens); minutes: intake+plan+build+review+stop 2.0" \
   "$(rt models --stages)"
+
+expect_eq "an unlisted point release is unpriced; a listed model's dated id is priced" \
+  "Token total: 2,300,000 tokens (main 2,300,000, subagents 0; claude-opus-5-1: 1,150,000, claude-haiku-4-5-20251001: 1,150,000) — measured; cache-read 2,000,000, cost-weighted \$0.30 at list price (unpriced: 1,150,000 tokens); minutes: intake+plan+build+review+stop 1.0" \
+  "$(rt point --stages)"
+
+expect_eq "a 1-hour cache write costs 2x input" \
+  "$ONE; cache-read 1,000,000, cost-weighted \$1.12 at list price; minutes: intake+plan+build+review+stop 0.0" \
+  "$(rt ttl --stages)"
 
 expect_eq "--session with --stages measures the whole session" \
   "Token total: 2,300,000 tokens (main 2,300,000, subagents 0; claude-opus-5-5: 2,300,000) — measured; cache-read 2,000,000, cost-weighted \$2.00 at list price; minutes: intake 7.0, plan 3.0, build 25.0, review 9.0, stop 2.0" \
