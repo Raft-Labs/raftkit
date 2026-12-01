@@ -193,6 +193,23 @@ expect_eq "a planned implementation that never follows its test is an ORDER flag
 ORDER: [AC] A guest sees no badge — no implementation commit after its test
 exit 1" "$(sc --base "$BASE")"
 
+# L · a test colocated under its row's source directory, written with a ./ prefix:
+#     the test-only commit is not an implementation commit, and ./ paths match git's
+RECFIX=colocated.md newrepo
+cm "test: badge" src/badge/badge.test.ts; cm "feat: badge" src/badge/badge.ts
+cm "test: guest" src/guest.test.ts; cm "feat: guest" src/guest.ts
+expect_eq "a colocated test under a source directory row is red-first and its ./ paths match" \
+  "scope-check: clean — 0 flags
+unnamed under src/badge/: src/badge/badge.ts
+exit 0" "$(sc --base "$BASE")"
+RECFIX=colocated.md newrepo
+cm "test: badge" src/badge/badge.test.ts; cm "test: guest" src/guest.test.ts; cm "feat: guest" src/guest.ts
+cm "test: badge again" src/badge/badge.test.ts
+expect_eq "a later test-only edit under the directory is not the row's implementation" \
+  "scope-check: 1 flag(s)
+ORDER: [AC] A member sees their tier badge — no implementation commit after its test
+exit 1" "$(sc --base "$BASE")"
+
 # I · --hash prints the table hash the record must carry
 newrepo
 expect_eq "--hash prints the plan-table hash" \

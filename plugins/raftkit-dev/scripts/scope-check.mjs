@@ -59,7 +59,8 @@ function parseTable(text) {
   const head = cells(L[h]).map((c) => c.toLowerCase());
   const col = { ac: head.findIndex(key), test: head.findIndex((c) => c.startsWith("test")), src: head.findIndex((c) => c.startsWith("source")) };
   if (col.ac < 0 || col.test < 0 || col.src < 0) return null;
-  const files = (c) => (/`/.test(c || "") ? [...c.matchAll(/`([^`]+)`/g)].map((m) => m[1]) : String(c || "").split(",")).map((f) => f.trim()).filter(Boolean);
+  // Repo-root paths as git prints them: a leading ./ is dropped.
+  const files = (c) => (/`/.test(c || "") ? [...c.matchAll(/`([^`]+)`/g)].map((m) => m[1]) : String(c || "").split(",")).map((f) => f.trim().replace(/^(\.\/)+/, "")).filter(Boolean);
   const rows = [];
   for (let i = h + 2; i < L.length && L[i].trim().startsWith("|"); i++) {
     const c = cells(L[i]);
@@ -118,6 +119,9 @@ const commits = lines(git("log", "--reverse", "--topo-order", "--no-merges", "--
   return { sha, subject: l.slice(sha.length + 1), files: lines(git("diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", sha)) };
 });
 const touches = (c, entries) => c.files.some((f) => entries.some((e) => covers(e, f)));
+// Implementation: a source file that is no planned test, so a test colocated under a directory row is not code.
+const testFiles = plan.flatMap((r) => r.tests);
+const codes = (c, entries) => c.files.some((f) => !testFiles.some((t) => covers(t, f)) && entries.some((e) => covers(e, f)));
 const owners = (key, entry) => plan.filter((r) => r[key].includes(entry)).length;
 const titled = (c, ac) => [`test: ${ac}`, `test: ${ac.replace(/^\[AC\]\s*/, "")}`].includes(c.subject);
 for (const r of plan) {
@@ -134,9 +138,9 @@ for (const r of plan) {
     continue;
   }
   const own = r.srcs.filter((s) => owners("srcs", s) === 1);
-  if (touches(commits[t], r.srcs)) flags.order.push(`ORDER: ${r.ac} — its test and implementation share a commit`);
-  else if (own.length && commits.slice(0, t).some((c) => touches(c, own))) flags.order.push(`ORDER: ${r.ac} — its implementation was committed before its test`);
-  else if (!commits.slice(t + 1).some((c) => touches(c, r.srcs))) flags.order.push(`ORDER: ${r.ac} — no implementation commit after its test`);
+  if (codes(commits[t], r.srcs)) flags.order.push(`ORDER: ${r.ac} — its test and implementation share a commit`);
+  else if (own.length && commits.slice(0, t).some((c) => codes(c, own))) flags.order.push(`ORDER: ${r.ac} — its implementation was committed before its test`);
+  else if (!commits.slice(t + 1).some((c) => codes(c, r.srcs))) flags.order.push(`ORDER: ${r.ac} — no implementation commit after its test`);
 }
 
 const all = [...flags.beyond, ...flags.missing, ...flags.added, ...flags.order];
