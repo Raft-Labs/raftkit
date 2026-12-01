@@ -57,8 +57,9 @@ done
 # as `raftkit-<plugin>:<skill>`, and every such route names a skill on disk.
 core_help=plugins/raftkit-core/commands/help.md
 [[ -f "$core_help" ]] || fail "$core_help missing"
-routes="$(grep -oE '`raftkit-[a-z]+:[a-z0-9-]+`' "$core_help" | tr -d '`' | grep -v '^raftkit-core:' | sort -u)"
-role_skills="$(for d in plugins/*/skills/*/; do p="$(basename "$(dirname "$(dirname "$d")")")"; [[ "$p" != raftkit-core && -f "${d}SKILL.md" ]] && echo "$p:$(basename "$d")"; done | sort -u)"
+# `|| true`: an empty list is reported by the comm checks below, not by set -e exiting silently.
+routes="$(grep -oE '`raftkit-[a-z]+:[a-z0-9-]+`' "$core_help" | tr -d '`' | grep -v '^raftkit-core:' | sort -u || true)"
+role_skills="$(for d in plugins/*/skills/*/; do p="$(basename "$(dirname "$(dirname "$d")")")"; if [[ "$p" != raftkit-core && -f "${d}SKILL.md" ]]; then echo "$p:$(basename "$d")"; fi; done | sort -u)"
 missing="$(comm -23 <(echo "$role_skills") <(echo "$routes"))"
 [[ -z "$missing" ]] || fail "$core_help has no route for: $(echo "$missing" | tr '\n' ' ')"
 stale="$(comm -13 <(echo "$role_skills") <(echo "$routes"))"

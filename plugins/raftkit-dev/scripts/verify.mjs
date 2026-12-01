@@ -59,7 +59,7 @@ const commandOf = (role) => `${detected.manager} run ${role}`;
 const treeState = () => {
   let tree = null;
   try { tree = git(root, "rev-parse", "HEAD^{tree}"); } catch { /* no commit yet: nothing is cacheable */ }
-  // docs/specs holds implement's plan record, uncommitted while it builds: not a gate input.
+  // docs/specs holds implement's plan record, which a run may still edit (clarifications): not a gate input.
   const dirty = git(root, "status", "--porcelain", "--untracked-files=normal", "--", ".", ":(exclude)docs/specs") !== "";
   return { tree, dirty };
 };
