@@ -13,7 +13,8 @@
 //                              or a record first committed after another branch commit
 //   ORDER: [AC] …              its test commit does not precede its implementation
 // A changed file only a directory row covers prints `unnamed under <dir>: <file>`,
-// a note for the reviewer, not a flag. The plan record is always in scope. A row's test commit is the first touching a
+// a note for the reviewer, not a flag. The plan record and implement's mobile controls
+// record (.raftkit/mobile-controls.json) are always in scope. A row's test commit is the first touching a
 // test file only it plans, else the commit titled `test: <the [AC]>`; when neither
 // exists the row prints `ORDER not checked`, which is not a flag. A source file
 // several rows plan is not attributed to any one of them.
@@ -93,9 +94,10 @@ const changed = new Set([
   ...lines(git("diff", "--name-only", "--no-renames", base)),
   ...lines(git("ls-files", "--others", "--exclude-standard")),
 ]);
+const exempt = [record, ".raftkit/mobile-controls.json"];
 const planned = plan.flatMap((r) => [...r.tests, ...r.srcs]);
 for (const f of [...changed].sort()) {
-  if (f === record || planned.includes(f)) continue;
+  if (exempt.includes(f) || planned.includes(f)) continue;
   const dir = planned.find((p) => p.endsWith("/") && covers(p, f));
   if (dir) notes.push(`unnamed under ${dir}: ${f}`);
   else flags.beyond.push(`BEYOND candidate: ${f}`);
