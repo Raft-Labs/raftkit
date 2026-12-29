@@ -31,7 +31,7 @@ git diff "$(git merge-base FETCH_HEAD HEAD)" HEAD
 
 When the plan record has an `[AC]` table and no output was injected, run `node ${CLAUDE_PLUGIN_ROOT}/scripts/scope-check.mjs --base <base-sha>` first. Its flags are candidates to judge, never the verdict.
 
-Walk the diff hunk by hunk. A hunk is in scope when it serves an `[AC]`, a clarification recorded in the plan record, or a documentation file that record lists; `docs/specs/<branch>.md` itself is always in scope. A hunk matching the out-of-scope list is an automatic BEYOND flag, not a judgment. Anything else is BEYOND, even inside a planned file. Then walk the other way: an `[AC]` with no corresponding change or test is MISSING. An empty diff is not a pass — every `[AC]` is MISSING.
+Walk the diff hunk by hunk. A hunk is in scope when it serves an `[AC]`, a clarification recorded in the plan record, or a documentation file that record lists; `docs/specs/<branch>.md` itself and `.raftkit/mobile-controls.json` are always in scope. A hunk matching the out-of-scope list is an automatic BEYOND flag, not a judgment. Anything else is BEYOND, even inside a planned file. Then walk the other way: an `[AC]` with no corresponding change or test is MISSING. An empty diff is not a pass — every `[AC]` is MISSING.
 
 ## Output
 

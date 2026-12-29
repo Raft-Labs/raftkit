@@ -16,7 +16,7 @@ Load `raftkit-core:rules` first unless it is already in this conversation.
 
 In plan mode: read only (no `git fetch`, branch, build or verify), show the plan and end.
 
-1. **Intake, in one turn**: the story, every `[AC]` verbatim, its `Do NOT build:` line; the live Feature Template; the Project Profile subtasks named for stack, environments or conventions (names first, `raftkit-core:rules` → `references/asana-calls.md`; none → skip); the repo's documented squash target and branch convention; whether `pr-review-toolkit` is installed; one `git fetch` of the target, pinning `<base-sha>` to `git merge-base FETCH_HEAD HEAD`; in the background, `node ${CLAUDE_PLUGIN_ROOT}/scripts/verify.mjs --only typecheck`, plus the build where it is a separate compile. A missing engine stops with `Missing: <engine>. Install it with: claude plugin install <engine>@claude-plugins-official`; a red baseline with its output verbatim (`no typecheck script` is not red); no documented target with:
+1. **Intake, in one turn**: the story, every `[AC]` verbatim, its `Do NOT build:` line; the live Feature Template; the Project Profile subtasks named for stack, environments or conventions (names first, `raftkit-core:rules` → `references/asana-calls.md`; none → skip); the repo's documented squash target and branch convention; whether `pr-review-toolkit` is installed; `node ${CLAUDE_PLUGIN_ROOT}/scripts/mobile-controls.mjs --root .` (output → `references/mobile-controls.md`, before planning); one `git fetch` of the target, pinning `<base-sha>` to `git merge-base FETCH_HEAD HEAD`; in the background, `node ${CLAUDE_PLUGIN_ROOT}/scripts/verify.mjs --only typecheck`, plus the build where it is a separate compile. A missing engine stops with `Missing: <engine>. Install it with: claude plugin install <engine>@claude-plugins-official`; a red baseline with its output verbatim (`no typecheck script` is not red); no documented target with:
 
 ```output
 no documented squash target — add the target branch and branch naming to CLAUDE.md, then re-run
@@ -33,7 +33,7 @@ Can't build this in one run — <n> files planned, over 25. Split the story thro
    Otherwise branch by the convention. Write the plan to `docs/specs/<branch>.md` by `references/plan.md`, hash the table with `node ${CLAUDE_PLUGIN_ROOT}/scripts/scope-check.mjs --hash`, commit the record alone and show it without waiting. `--plan-only` stops here.
 4. **Collect the baseline first.** Then **build in the main thread, one `[AC]` at a time**, by the method below; by `references/pair.md` only when the plan marks FE and BE independent.
 5. **Review once** by `references/review.md`, with `node ${CLAUDE_PLUGIN_ROOT}/scripts/scope-check.mjs --base <base-sha>`, `node ${CLAUDE_PLUGIN_ROOT}/scripts/verify.mjs` and `node ${CLAUDE_PLUGIN_ROOT}/skills/docs/scripts/validate-docs.mjs --root . --base <base-sha>`.
-6. **Stop once** with the PR title and description (`references/pr.md`), the Asana comment, the `Development` tick, and what `node ${CLAUDE_PLUGIN_ROOT}/scripts/run-tokens.mjs ${CLAUDE_SESSION_ID} --stages` prints, verbatim (`Token total: not measured` if it cannot run).
+6. **Stop once** with the PR title and description (`references/pr.md`), the Asana comment, the `Development` tick, any mobile controls report, and what `node ${CLAUDE_PLUGIN_ROOT}/scripts/run-tokens.mjs ${CLAUDE_SESSION_ID} --stages` prints, verbatim (`Token total: not measured` if it cannot run).
 
 ```output
 Story 1216… ready to raise: 14 files, 22 tests green, scope clean, docs not impacted, findings: 3 fixed / 1 answered.
