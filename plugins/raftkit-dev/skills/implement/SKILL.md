@@ -41,7 +41,7 @@ PR title, description, and the Asana close-out are drafted above.
 **STOP** — approve to push and raise, edit to change, or decline.
 ```
 
-7. **On go**: push, open the PR, tick `Development`, comment the PR link. Report:
+7. **On go**: push, open the PR, tick `Development`, comment the PR link, create any drafted controls story. Report:
 
 ```output
 PR #<n> raised — link on the story, Development ticked. Suite green: <x> tests. Scope: clean.

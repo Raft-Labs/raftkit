@@ -5,7 +5,7 @@
   "plugin_tokens": {
     "raftkit-core": 5160,
     "raftkit-pm": 4200,
-    "raftkit-dev": 13950,
+    "raftkit-dev": 14170,
     "raftkit-qa": 1930,
     "raftkit-docs": 15250,
     "raftkit-hasura": 7380
@@ -42,8 +42,8 @@
       "writes": false
     },
     "raftkit-dev/implement": {
-      "skill_md_tokens": 1130,
-      "total_tokens": 3170,
+      "skill_md_tokens": 1140,
+      "total_tokens": 3320,
       "writes": true
     },
     "raftkit-dev/fix": {
@@ -63,7 +63,7 @@
     },
     "raftkit-dev/ui": {
       "skill_md_tokens": 850,
-      "total_tokens": 4760,
+      "total_tokens": 4810,
       "writes": false
     },
     "raftkit-dev/docs": {

@@ -62,7 +62,7 @@ Document the expected delay and test it against the SDK's cache and rate limits.
 
 ## Acceptance criteria for the story
 
-Each one runs in staging on every supported platform.
+In the build, each gets a failing test of its decision, lifecycle or fallback logic first. QA then runs each in staging on every supported platform; until that is recorded, or an end-to-end test covers it, the control is UNVERIFIED.
 
 - [AC] M1 - turning maintenance on blocks signed-in and signed-out users, and Back, deep links and notifications cannot bypass it; turning it off restores access without a new build
 - [AC] M2 - a version below the minimum is blocked and sent to the right store listing, stays blocked on return without updating, and gets in after updating or a rollback; a version at the minimum gets in
@@ -73,7 +73,7 @@ Each one runs in staging on every supported platform.
 - [AC] M4, outage - with the configuration service down, the app follows the documented fallback with and without cached values, and recovers on reconnect
 - [AC] M4, refresh - a change and its rollback reach an open session within the documented delay, including while blocked
 - [AC] Settings - malformed versions, and a recommended version below the minimum, are rejected
-- [AC] R1, only if the story includes it - an open session on a nested screen follows each change and rollback with no user action
+- [AC] R1 - an open session on a nested screen follows each change and rollback with no user action (leave this one out unless the project chose real-time delivery)
 
 The story also gives the exact copy for each screen, the store links, the operator and the provider; ask for any it lacks.
 

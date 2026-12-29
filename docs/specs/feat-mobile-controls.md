@@ -43,5 +43,5 @@ Tests: `bash tests/mobile-controls.test.sh`, then `bash tests/run-all.sh` and `B
 
 ## Clarifications
 
-- The story's `Do NOT build:` line names two client apps; this public record says "any existing app".
+- `Do NOT build:` is shortened here to "any existing app"; the story's own wording governs.
 - The missing-controls line ends "A story for them is drafted below." `setup` drafts no story, so it prints the line without that sentence.

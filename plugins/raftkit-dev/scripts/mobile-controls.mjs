@@ -21,7 +21,7 @@ if (!root || !existsSync(root)) { console.error("missing or invalid --root"); pr
 
 const PLATFORMS = ["ios", "android"];
 const MANDATORY = ["M1", "M2", "M3", "M4"];
-const SKIP = new Set(["node_modules", "Pods", "build", "dist", "vendor", "example", "examples"]);
+const SKIP = new Set(["node_modules", "Pods", "build", "dist", "vendor", "example", "examples", "build-logic", "buildSrc"]);
 const MAX_DEPTH = 6;
 
 const read = (p) => { try { return readFileSync(p, "utf8"); } catch { return ""; } };
@@ -34,7 +34,11 @@ function crossPlatformApp(dir, dirs, files) {
   const deps = parse(read(path.join(dir, "package.json")))?.dependencies ?? {};
   if (deps.expo && files.some((f) => /^app\.(json|config\.[cm]?[jt]s)$/.test(f))) {
     const declared = parse(read(path.join(dir, "app.json")))?.expo?.platforms;
-    return { framework: "expo", platforms: Array.isArray(declared) ? PLATFORMS.filter((p) => declared.includes(p)) : PLATFORMS };
+    if (Array.isArray(declared)) return { framework: "expo", platforms: PLATFORMS.filter((p) => declared.includes(p)) };
+    // A config script is not run. Its plugins carry `platforms` too, so it only
+    // rules mobile out when no list in it names a mobile platform.
+    const lists = files.filter((f) => f.startsWith("app.config.")).flatMap((f) => read(path.join(dir, f)).match(/platforms:\s*\[[^\]]*\]/g) ?? []);
+    return { framework: "expo", platforms: lists.length && !lists.some((l) => /ios|android/.test(l)) ? [] : PLATFORMS };
   }
   if (deps["react-native"] && folders.length) return { framework: "react-native", platforms: folders };
   const pubspec = read(path.join(dir, "pubspec.yaml"));
@@ -44,8 +48,12 @@ function crossPlatformApp(dir, dirs, files) {
 
 function nativePlatforms(dir, dirs, files) {
   const xcode = dirs.filter((d) => d.endsWith(".xcodeproj")).map((d) => read(path.join(dir, d, "project.pbxproj")));
-  const gradle = files.filter((f) => /^build\.gradle(\.kts)?$/.test(f)).flatMap((f) => read(path.join(dir, f)).split("\n"));
-  const ios = xcode.some((t) => t.includes("IPHONEOS_DEPLOYMENT_TARGET") && /com\.apple\.product-type\.application["';]/.test(t));
+  const gradle = files.filter((f) => /^build\.gradle(\.kts)?$/.test(f)).flatMap((f) => read(path.join(dir, f)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "").split("\n"));
+  const xcodegen = read(path.join(dir, "project.yml"));
+  const tuist = read(path.join(dir, "Project.swift"));
+  const ios = xcode.some((t) => t.includes("IPHONEOS_DEPLOYMENT_TARGET") && /com\.apple\.product-type\.application["';]/.test(t))
+    || (/type:\s*application\b/.test(xcodegen) && /\biOS\b/.test(xcodegen))
+    || (/product:\s*\.app\b/.test(tuist) && /\biOS\b|\biPhone\b/.test(tuist));
   const android = gradle.some((l) => /android\.?application\b/i.test(l) && /plugin|\bid\b|alias/.test(l) && !/apply\s*\(?\s*false/.test(l));
   return PLATFORMS.filter((p) => (p === "ios" ? ios : android));
 }
@@ -78,6 +86,20 @@ function walk(rel, depth) {
   }
 }
 walk(".", 0);
+
+// One iOS-only and one Android-only native module in the same folder (Kotlin
+// Multiplatform's composeApp and iosApp) are one app, named by that folder.
+const siblings = new Map();
+for (const a of apps.values()) {
+  if (a.framework !== "native" || a.platforms.length > 1 || a.path === ".") continue;
+  const parent = path.posix.dirname(a.path);
+  siblings.set(parent, [...(siblings.get(parent) ?? []), a]);
+}
+for (const [parent, pair] of siblings) {
+  if (pair.length !== 2 || pair[0].platforms[0] === pair[1].platforms[0] || apps.has(parent)) continue;
+  for (const a of pair) apps.delete(a.path);
+  add(parent, "native", PLATFORMS);
+}
 
 const recordPath = path.join(root, ".raftkit/mobile-controls.json");
 const record = existsSync(recordPath) ? parse(read(recordPath)) : { apps: [] };
