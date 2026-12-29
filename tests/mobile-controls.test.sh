@@ -86,6 +86,24 @@ R=$T/broken; put "$R/package.json" '{oops'; put "$R/ios/A.xcodeproj/project.pbxp
 expect_eq "MC13 an unreadable package.json does not hide a native app" "mobile app: . (native) ios — $NEW
 exit 0" "$(run "$R")"
 
+R=$T/kmp; put "$R/composeApp/build.gradle.kts" 'plugins { alias(libs.plugins.androidApplication) }'; put "$R/iosApp/iosApp.xcodeproj/project.pbxproj" "$IOS_PROJ"
+expect_eq "MC33 one iOS and one Android module side by side are one app" "mobile app: . (native) ios, android — $NEW
+exit 0" "$(run "$R")"
+R=$T/logic; put "$R/build-logic/build.gradle.kts" 'gradlePlugin { plugins { register("a") { id = "acme.android.application" } } }'
+put "$R/lib/build.gradle" $'// apply plugin: "com.android.application"\n/* id "com.android.application" */\napply plugin: "com.android.library"'
+expect_eq "MC34 build logic and commented-out plugins are not apps" "exit 0" "$(run "$R")"
+R=$T/xcodegen; put "$R/project.yml" $'targets:\n  Shop:\n    type: application\n    platform: iOS'
+expect_eq "MC35 an XcodeGen app with no committed project is found" "mobile app: . (native) ios — $NEW
+exit 0" "$(run "$R")"
+R=$T/tuist; put "$R/Project.swift" 'let project = Project(targets: [.target(name: "Shop", destinations: .iOS, product: .app)])'
+expect_eq "MC36 a Tuist app with no committed project is found" "mobile app: . (native) ios — $NEW
+exit 0" "$(run "$R")"
+R=$T/expocfg; put "$R/package.json" '{"dependencies":{"expo":"~54.0.0"}}'; put "$R/app.config.ts" 'export default { platforms: ["web"] }'
+expect_eq "MC37 a web-only app.config is not mobile" "exit 0" "$(run "$R")"
+put "$R/app.config.ts" 'export default { plugins: [["x", { platforms: ["ios"] }]] }'
+expect_eq "MC38 a plugin's own platforms never narrow the app" "mobile app: . (expo) ios, android — $NEW
+exit 0" "$(run "$R")"
+
 # --- the record ---
 R=$T/rec; put "$R/package.json" '{"dependencies":{"expo":"~54.0.0"}}'; put "$R/app.json" '{}'; put "$R/src/config.ts" 'x'
 record() { # <js that edits `a`, the app entry>
@@ -144,6 +162,8 @@ has "$REF" '`.raftkit/mobile-controls.json`' 'ui/references/recipe-mobile-releas
 check "MC27 the record path, the recipe and the M4 rule are named; ui routes to the recipe" ok $?
 has "$IMPL/references/pr.md" 'M1 to M4 per platform' && has "$DEV/skills/scope-guard/SKILL.md" '.raftkit/mobile-controls.json'
 check "MC28 the PR lists the controls; scope-guard exempts the record" ok $?
+grep -m1 '^7\. \*\*On go' "$IMPL/SKILL.md" | grep -qF 'controls story'
+check "MC39 implement creates the drafted controls story on go" ok $?
 order="$(grep -oE '^\| [1-4] \| (Forced update|Maintenance|Optional update|Normal access)' "$RECIPE" 2>/dev/null | sed 's/.*| //' | paste -sd, -)"
 expect_eq "MC29 the recipe's access order" "Forced update,Maintenance,Optional update,Normal access" "$order"
 acs="$(grep -oE '^- \[AC\] M[1-4]' "$RECIPE" 2>/dev/null | grep -oE 'M[1-4]' | sort -u | paste -sd, -)"
