@@ -1,11 +1,11 @@
 {
-  "//": "Token budgets for RaftKit skills, enforced by tests/structure.test.sh with `headroom` (1.1 = 10%). Tokens are ceil(chars/4). `skill_md_tokens` is SKILL.md alone; `total_tokens` is every .md in the skill directory outside assets/; `plugin_tokens` is every .md under a plugin's skills/. `files` budgets, by path, the model-read files outside any skill's markdown: every commands/*.md and every assets/*.md outside assets/templates/. `writes: false` means the skill never writes outward and shows no STOP line. Every skill on disk is listed. v3 set each budget to its measured size rounded up to 10, never above its v2.1 value, with one exception: raftkit-pm/profile total_tokens, because profile absorbed meeting (the two were 2,250 tokens in v2.1). Raising a budget is a deliberate edit a reviewer sees.",
+  "//": "Token budgets for RaftKit skills, enforced by tests/structure.test.sh with `headroom` (1.1 = 10%). Tokens are ceil(chars/4). `skill_md_tokens` is SKILL.md alone; `total_tokens` is every .md in the skill directory outside assets/; `plugin_tokens` is every .md under a plugin's skills/. `files` budgets, by path, the model-read files outside any skill's markdown: every commands/*.md and every assets/*.md outside assets/templates/. `writes: false` means the skill never writes outward and shows no STOP line. Every skill on disk is listed. v3 set each budget to its measured size rounded up to 10, never above its v2.1 value, with one exception: raftkit-pm/profile total_tokens, because profile absorbed meeting (the two were 2,250 tokens in v2.1). The mobile release controls story then raised raftkit-dev, implement and ui by the least that fits its recipe and reference, which load only in a repo with a mobile app. Raising a budget is a deliberate edit a reviewer sees.",
   "headroom": 1.1,
   "working_agreement_sha256": "df104e8fac8347a8e01785fb3f16a810214d6452ec72bc71c35ed31371b4ae90",
   "plugin_tokens": {
     "raftkit-core": 5160,
     "raftkit-pm": 4200,
-    "raftkit-dev": 12870,
+    "raftkit-dev": 14170,
     "raftkit-qa": 1930,
     "raftkit-docs": 15250,
     "raftkit-hasura": 7380
@@ -42,8 +42,8 @@
       "writes": false
     },
     "raftkit-dev/implement": {
-      "skill_md_tokens": 1100,
-      "total_tokens": 2510,
+      "skill_md_tokens": 1140,
+      "total_tokens": 3320,
       "writes": true
     },
     "raftkit-dev/fix": {
@@ -63,7 +63,7 @@
     },
     "raftkit-dev/ui": {
       "skill_md_tokens": 850,
-      "total_tokens": 3830,
+      "total_tokens": 4810,
       "writes": false
     },
     "raftkit-dev/docs": {

@@ -72,6 +72,15 @@ expect_eq "a red-first build of the plan is clean, the plan record included" \
 unnamed under src/shared/: src/shared/util.ts
 exit 0" "$(sc --base "$BASE")"
 
+# A2 · the mobile controls record is a check's output, not the story's code; any
+#      other file under .raftkit/ is still a candidate
+mkdir -p "$R/.raftkit"; echo '{}' > "$R/.raftkit/mobile-controls.json"; echo '{}' > "$R/.raftkit/other.json"
+expect_eq "the mobile controls record is in scope, its neighbours are not" \
+  "scope-check: 1 flag(s)
+BEYOND candidate: .raftkit/other.json
+unnamed under src/shared/: src/shared/util.ts
+exit 1" "$(sc --base "$BASE")"
+
 # P · a plan record committed after the build began is not the plan
 R="$(mktemp -d "$TEST_ROOT/repo.XXXX")"
 g init -q -b main; touchf README.md; g add -A; g commit -qm init; BASE="$(g rev-parse HEAD)"

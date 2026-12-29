@@ -1,9 +1,10 @@
 # Recipe · in-app auto-update
 
-**Version: v1**
+**Version: v2**
 
-Prompt users onto the latest version of the app, so an old client is never left
-running silently against a moved-on backend.
+Prompt users onto the latest version of the web app, so an old client is never
+left running silently against a moved-on backend. iOS and Android apps use
+`recipe-mobile-release-controls.md` instead.
 
 ## Applies when
 
@@ -44,15 +45,6 @@ runtime); on a version behind, surface a non-blocking banner for optional and a
 blocking modal for forced. A web "update" is a reload onto the newly deployed
 build.
 
-### Mobile variant (Expo)
-
-Distinguish two update kinds:
-- **JS/content updates** — delivered over-the-air by the Expo update mechanism;
-  the recipe's optional/forced prompt drives when the user reloads onto the
-  downloaded update.
-- **Native/store updates** — require a new binary; the forced-update path deep-links
-  the user to the store listing (store *submission* itself is out of scope).
-
 ## Acceptance criteria (this recipe's own)
 
 - On launch/resume, the app compares running version to latest and to minimum.
@@ -64,5 +56,5 @@ Distinguish two update kinds:
 ## Accessibility baseline
 
 Prompts are dialogs with a clear title and action; focus moves to the dialog;
-the update action is a real, labelled control reachable by keyboard (web) and
-screen reader (both platforms); a forced prompt traps focus until resolved.
+the update action is a real, labelled control reachable by keyboard and screen
+reader; a forced prompt traps focus until resolved.

@@ -9,7 +9,7 @@ Target the squash target resolved at intake, never `main`; one PR per story, nev
 1. **Story link**, plus the permalink of any clarification logged this run.
 2. **Acceptance criteria** as a checklist, from the live story.
 3. **Out of scope**, each item confirmed not built.
-4. **Tests**, generated from the plan table: each `[AC]` with its test file and result, then what else ran, and `[AC]s with tests n/m`.
+4. **Tests**, generated from the plan table: each `[AC]` with its test file and result, then what else ran, and `[AC]s with tests n/m`. A mobile controls story also lists M1 to M4 per platform, and R1 apart, as PASS, FAIL or UNVERIFIED from the record; every PASS names its evidence.
 5. **Docs**: the `raftkit-dev:docs` result verbatim, with the change set it inspected. `Docs: not evaluated` blocks the raise.
 6. **Review findings**: one line per finding, `fixed in <sha>` or `answered — <reason>`, or `none`.
 
